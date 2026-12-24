@@ -1,0 +1,72 @@
+[package]
+name = "scanqr"
+version = "0.26.1224"
+edition = "2021"
+description = "CCTV-SN-Scan: 100% Rust QR/Barcode Scanner, Customer/Project Manager, Mobile-First WebApp & GUI Control Panel"
+build = "build.rs"
+
+[dependencies]
+# Async runtime & Web server
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["multipart"] }
+axum-server = { version = "0.7", features = ["tls-rustls"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+rustls = "0.23"
+
+# Serialization & Config
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# Database (embedded SQLite)
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# QR / Barcode & Image Processing
+rxing = "0.8"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
+kamadak-exif = "0.5"
+qrcode = "0.14"
+
+# Excel Export
+rust_xlsxwriter = "0.79"
+
+# TLS Self-Signed / Local CA
+rcgen = "0.13"
+
+# GUI Control Panel & System Tray
+eframe = "0.29"
+egui = "0.29"
+tray-icon = "0.19"
+
+# Logging & Time & Utils
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+directories = "5"
+sha2 = "0.10"
+hex = "0.4"
+
+# Windows OS Integration
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_System_Pipes",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+chrono = "0.4"
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

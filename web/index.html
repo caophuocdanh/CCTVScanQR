@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ScanQR CCTV — Quét &amp; Quản Lý Serial Number Camera</title>
+<meta name="description" content="Hệ thống quét mã QR và Barcode thiết bị CCTV (IMOU, HIKVISION, DAHUA) theo Khách hàng &amp; Công trình, hỗ trợ chụp/cắt ảnh, lưu trữ đối soát và xuất báo cáo Excel.">
+<meta name="keywords" content="ScanQR, CCTV, Serial Number, QR Code, Barcode, IMOU, HIKVISION, DAHUA, Quản lý công trình, Camera">
+<meta name="author" content="ScanQR CCTV">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1877f2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ScanQR CCTV">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="ScanQR CCTV — Quét &amp; Quản Lý Serial Number Camera">
+<meta property="og:description" content="Quét mã QR/Barcode thiết bị CCTV theo Khách hàng &amp; Công trình, lưu kèm hình ảnh tối ưu và xuất Excel chuyên nghiệp.">
+<meta property="og:image" content="/static/app_icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ScanQR CCTV — Quét &amp; Quản Lý Serial Number Camera">
+<meta name="twitter:description" content="Quét mã QR/Barcode thiết bị CCTV theo Khách hàng &amp; Công trình, lưu kèm hình ảnh và xuất Excel.">
+<meta name="twitter:image" content="/static/app_icon.png">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="256x256" href="/static/app_icon.png">
+<link rel="apple-touch-icon" href="/static/app_icon.png">
+<style>
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --text: #1c1e21;
+  --muted: #65676b;
+  --border: #dadde1;
+  --primary: #1877f2;
+  --primary-hover: #166fe5;
+  --primary-soft: #e7f3ff;
+  --success: #42b72a;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --warning: #d97706;
+  --radius: 8px;
+  --ctrl-radius: 6px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--safe-top);
+  padding-bottom: calc(80px + var(--safe-bottom));
+  line-height: 1.45;
+}
+@media (min-width: 768px) {
+  body { font-size: 15px; }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-lg { width: 18px; height: 18px; }
+
+/* TOPBAR: 2 lines on mobile (~80px), 1 line on desktop (~56px) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+}
+.topbar-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "brand actions"
+    "crumb crumb";
+  align-items: center;
+  gap: 4px 10px;
+}
+.brand-title {
+  grid-area: brand;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ver-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: var(--ctrl-radius);
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .ver-pill { display: none; }
+}
+.breadcrumb {
+  grid-area: crumb;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.topbar-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+@media (min-width: 768px) {
+  .topbar { padding: 8px 16px; }
+  .topbar-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand crumb actions";
+    min-height: 40px;
+  }
+  .breadcrumb { justify-content: center; }
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: var(--ctrl-radius);
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.crumb-home {
+  flex-shrink: 0;
+}
+.crumb-sep {
+  flex-shrink: 0;
+}
+.crumb-btn:hover { background: var(--primary-soft); }
+.crumb-current {
+  display: block;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.btn-label-desktop { display: inline; }
+@media (max-width: 480px) {
+  .btn-label-desktop { display: none; }
+}
+
+.container {
+  max-width: 1140px;
+  margin: 12px auto;
+  padding: 0 12px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+@media (min-width: 768px) {
+  .card { padding: 18px; }
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.section-head h2 { margin: 0; font-size: 17px; }
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.pill-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text);
+}
+.pill-stat.highlight {
+  background: var(--primary-soft);
+  border-color: #bfdbfe;
+  color: var(--primary);
+}
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-sm { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+.btn-icon { min-width: 44px; padding: 8px; }
+@media (max-width: 639px) {
+  .btn, .btn-sm { min-height: 44px; }
+  .topbar .btn-sm { min-height: 38px; min-width: 38px; padding: 6px 10px; }
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: #e4e6eb; border-color: var(--border); color: var(--text); }
+.btn-outline:hover { background: #d8dadf; }
+.btn-danger-soft {
+  background: var(--surface);
+  border-color: #fecaca;
+  color: var(--danger);
+}
+.btn-danger-soft:hover, .btn-danger-soft:active {
+  background: var(--danger-soft);
+  border-color: #fca5a5;
+}
+.btn-full-mobile { width: auto; }
+@media (max-width: 639px) {
+  .btn-full-mobile { width: 100%; }
+}
+
+.input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ctrl-radius);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+textarea { min-height: 72px; resize: vertical; }
+.input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(24, 119, 242, 0.25);
+  border-color: var(--primary);
+}
+
+/* Search bar with icon & quick clear */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.search-box .search-ico {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-box .input {
+  padding-left: 36px;
+  padding-right: 38px;
+}
+.search-clear {
+  position: absolute;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ctrl-radius);
+}
+.search-clear:hover { background: var(--surface-2); color: var(--text); }
+
+/* Entity Cards (Customers & Projects) */
+.grid-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .grid-list { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 960px) {
+  .grid-list { grid-template-columns: repeat(3, 1fr); }
+}
+.entity-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.08s;
+}
+.entity-card:hover { border-color: var(--primary); background: #fff; }
+.entity-card:active { transform: scale(0.995); }
+.entity-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 4px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.entity-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entity-meta {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.entity-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  align-items: center;
+}
+.entity-actions .btn-open { flex: 1; }
+
+/* Brand Tabs */
+.brand-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.brand-tab {
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  min-height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.brand-tab img { height: 100px; width: 100%; object-fit: contain; max-width: 100%; }
+.brand-tab.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.scan-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.list-brand-logo {
+  height: 36px;
+  max-width: 120px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+/* Camera & Crop */
+.camera-box {
+  position: relative;
+  margin-top: 12px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  display: none;
+}
+.camera-box.active { display: block; }
+.camera-box video { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-frame {
+  width: 70%;
+  max-width: 260px;
+  aspect-ratio: 4 / 3;
+  border: 2px solid rgba(24, 119, 242, 0.95);
+  border-radius: var(--ctrl-radius);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+}
+.camera-controls {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #1c1e21;
+}
+.camera-controls .btn { flex: 1; }
+.preview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .preview-grid { grid-template-columns: 190px 1fr; }
+}
+.preview-thumb {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border);
+  background: #1c1e21;
+}
+.crop-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  background: #1c1e21;
+  border: 1px solid var(--border);
+  border-radius: var(--ctrl-radius);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.crop-wrap canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  cursor: crosshair;
+}
+
+/* Records List & Grid */
+.rec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 480px) {
+  .rec-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .rec-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.rec-grid-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rec-grid-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border);
+  background: #1c1e21;
+  cursor: pointer;
+}
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--ctrl-radius);
+  overflow: hidden;
+}
+.view-toggle button {
+  background: var(--surface);
+  border: none;
+  padding: 0 12px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.view-toggle button.active {
+  background: var(--primary);
+  color: #fff;
+}
+.rec-list-mobile { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.rec-list-row {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rec-list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rec-list-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rec-thumb-sm {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.table-wrap { display: none; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { background: var(--surface-2); font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; }
+@media (min-width: 768px) {
+  .rec-list-mobile { display: none; }
+  .table-wrap { display: block; }
+}
+
+/* State banners (Loading / Error / Empty) */
+.state-box {
+  padding: 20px 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.state-box.error {
+  border-style: solid;
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed;
+  top: calc(14px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  max-width: 92vw;
+  display: none;
+}
+.toast.show { display: block; }
+.toast.ok { background: var(--success); }
+.toast.err { background: var(--danger); }
+.toast.warn { background: var(--warning); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 18px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.lightbox-img {
+  max-width: 94vw;
+  max-height: 84vh;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  padding: 8px 12px calc(8px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.bottom-bar .btn { flex: 1; max-width: 200px; }
+@media (min-width: 768px) {
+  .bottom-bar { display: none; }
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title" onclick="goHome()" role="button" tabindex="0">
+      <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4h-4z"/></svg>
+      <span>ScanQR CCTV</span>
+      <span id="appVersion" class="ver-pill">v26.12</span>
+    </div>
+    <nav id="breadcrumb" class="breadcrumb" aria-label="Điều hướng"></nav>
+    <div class="topbar-actions">
+      <a href="/api/v1/tls/cert.crt" class="btn btn-outline btn-sm" title="Tải chứng chỉ HTTPS cho điện thoại" aria-label="Tải chứng chỉ HTTPS">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span class="btn-label-desktop">Cert</span>
+      </a>
+      <button type="button" class="btn btn-outline btn-sm" onclick="openTokenModal()" title="Cấu hình Bearer Token" aria-label="Cấu hình Bearer Token">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span class="btn-label-desktop">Token</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- VIEW 1: CUSTOMERS -->
+  <section id="viewCustomers">
+    <div class="card">
+      <div class="section-head">
+        <h2>Danh sách Khách hàng</h2>
+        <button type="button" class="btn btn-primary btn-full-mobile" onclick="openCustomerModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Thêm Khách hàng</span>
+        </button>
+      </div>
+      <div id="customerSummary" class="summary-strip"></div>
+      <div class="search-box" style="margin-bottom:12px;">
+        <svg class="ico search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label for="custSearch" class="sr-only">Tìm kiếm khách hàng</label>
+        <input id="custSearch" class="input" placeholder="Tìm khách hàng theo tên, SĐT, địa chỉ..." oninput="onCustSearchInput()">
+        <button id="custSearchClear" type="button" class="search-clear hidden" onclick="clearCustSearch()" aria-label="Xóa tìm kiếm">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="customerList" class="grid-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: PROJECTS -->
+  <section id="viewProjects" class="hidden">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 id="projCustomerTitle">Công trình</h2>
+          <div id="projCustomerSub" class="entity-meta"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:420px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-full-mobile" onclick="exportCustomerExcel()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/></svg>
+            <span>Export Tổng hợp</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-full-mobile" onclick="openProjectModal()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Thêm Công trình</span>
+          </button>
+        </div>
+      </div>
+      <div id="projectList" class="grid-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: SCANNER & RECORDS -->
+  <section id="viewScanner" class="hidden">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div>
+          <h2 id="scanProjectTitle">Quét thiết bị</h2>
+          <div id="scanProjectSub" class="entity-meta"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-success btn-sm" onclick="exportProjectExcel()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Excel</span>
+          </button>
+          <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearProjectData()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Clear &amp; Backup</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="brand-tabs">
+        <button type="button" class="brand-tab active" data-brand="imou" onclick="selectBrand('imou')" title="IMOU" aria-label="Chọn hãng IMOU">
+          <img src="/static/imou.png" alt="IMOU">
+        </button>
+        <button type="button" class="brand-tab" data-brand="hik" onclick="selectBrand('hik')" title="HIKVISION" aria-label="Chọn hãng HIKVISION">
+          <img src="/static/hik.png" alt="HIKVISION">
+        </button>
+        <button type="button" class="brand-tab" data-brand="dahua" onclick="selectBrand('dahua')" title="DAHUA" aria-label="Chọn hãng DAHUA">
+          <img src="/static/dahua.png" alt="DAHUA">
+        </button>
+      </div>
+
+      <div class="scan-modes">
+        <button type="button" class="btn btn-primary" onclick="startLiveCamera()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span>Scan</span>
+        </button>
+        <label class="btn btn-outline" for="captureInput">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Chụp</span>
+        </label>
+        <label class="btn btn-outline" for="uploadInput">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Upload</span>
+        </label>
+      </div>
+      <label for="captureInput" class="sr-only">Chụp ảnh từ camera</label>
+      <input id="captureInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileInput(this, 'camera_capture')">
+      <label for="uploadInput" class="sr-only">Tải ảnh có sẵn</label>
+      <input id="uploadInput" type="file" accept="image/*" class="hidden" onchange="handleFileInput(this, 'upload')">
+
+      <div id="cameraBox" class="camera-box">
+        <video id="cameraVideo" playsinline autoplay muted></video>
+        <div class="camera-overlay"><div class="scan-frame"></div></div>
+        <div class="camera-controls">
+          <button type="button" class="btn btn-success" onclick="snapshotFromCamera()">Chụp &amp; Giải mã</button>
+          <button type="button" class="btn btn-danger" onclick="stopLiveCamera()">Đóng Camera</button>
+        </div>
+      </div>
+
+      <div id="scanErrorBox" class="hidden" style="margin-top:10px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;color:#991b1b;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span id="scanErrorMsg" style="font-weight:600;"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openCropModal()">Crop vùng mã &amp; Quét lại</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW & SAVE -->
+    <div id="previewCard" class="card hidden">
+      <div class="section-head">
+        <h2>Kết quả quét — Chuẩn bị lưu</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCropModal()">Cắt &amp; Xoay</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetPreview()">Hủy</button>
+        </div>
+      </div>
+      <div class="preview-grid">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <img id="previewImg" class="preview-thumb" alt="Ảnh tem thiết bị">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCropModal()">Cắt / Xoay thủ công</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label for="prevSn" style="font-size:12px;font-weight:700;color:var(--muted);">SERIAL NUMBER (SN)</label>
+            <input id="prevSn" class="input" readonly>
+          </div>
+          <div id="prevImouFields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label for="prevSc" style="font-size:12px;font-weight:700;color:var(--muted);">SECURITY CODE (SC)</label>
+              <input id="prevSc" class="input" readonly>
+            </div>
+            <div id="prevPidWrap">
+              <label for="prevPid" style="font-size:12px;font-weight:700;color:var(--muted);">PID</label>
+              <input id="prevPid" class="input" placeholder="PID (IMOU)">
+            </div>
+          </div>
+          <div>
+            <label for="prevNote" style="font-size:12px;font-weight:700;color:var(--muted);">GHI CHÚ (NOTE)</label>
+            <textarea id="prevNote" placeholder="Ví dụ: CAM01 - Cổng chính..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveCurrentRecord(false)">Lưu kèm hình ảnh</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECORDS LIST / GRID -->
+    <div class="card">
+      <div class="section-head">
+        <h2>Danh sách thiết bị (<span id="recordCount">0</span>)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:600px;align-items:center;">
+          <div class="search-box" style="flex:1;min-width:160px;">
+            <svg class="ico search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <label for="recSearch" class="sr-only">Tìm kiếm thiết bị</label>
+            <input id="recSearch" class="input" placeholder="Tìm mã, ghi chú..." oninput="onRecSearchInput()">
+            <button id="recSearchClear" type="button" class="search-clear hidden" onclick="clearRecSearch()" aria-label="Xóa tìm kiếm thiết bị">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <label for="recBrandFilter" class="sr-only">Lọc theo hãng</label>
+          <select id="recBrandFilter" style="width:120px;" onchange="loadRecords()">
+            <option value="">Tất cả</option>
+            <option value="imou">IMOU</option>
+            <option value="hik">HIKVISION</option>
+            <option value="dahua">DAHUA</option>
+          </select>
+          <div class="view-toggle">
+            <button type="button" id="btnViewList" class="active" onclick="setViewMode('list')">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>List</span>
+            </button>
+            <button type="button" id="btnViewGrid" onclick="setViewMode('grid')">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Grid</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="recordMobileList" class="rec-list-mobile"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Ngày</th>
+              <th>Hãng</th>
+              <th>Mã (SN)</th>
+              <th>Security Code</th>
+              <th>Note</th>
+              <th>Ảnh</th>
+              <th>Edit</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="recordTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="recordGridView" class="rec-grid hidden"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MOBILE BOTTOM ACTION BAR -->
+<div id="mobileBottomBar" class="bottom-bar hidden">
+  <button type="button" class="btn btn-primary" onclick="startLiveCamera()">Scan</button>
+  <label class="btn btn-outline" for="captureInput">Chụp</label>
+  <label class="btn btn-outline" for="uploadInput">Upload</label>
+</div>
+
+<!-- MODALS -->
+<div id="customerModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 id="custModalTitle" style="margin-top:0;">Khách hàng</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label for="custName" class="sr-only">Tên khách hàng</label>
+        <input id="custName" class="input" placeholder="Tên khách hàng *">
+      </div>
+      <div>
+        <label for="custPhone" class="sr-only">Số điện thoại</label>
+        <input id="custPhone" class="input" placeholder="Số điện thoại">
+      </div>
+      <div>
+        <label for="custAddress" class="sr-only">Địa chỉ</label>
+        <input id="custAddress" class="input" placeholder="Địa chỉ">
+      </div>
+      <div>
+        <label for="custNote" class="sr-only">Ghi chú khách hàng</label>
+        <textarea id="custNote" placeholder="Ghi chú"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('customerModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="submitCustomer()">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="projectModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 id="projModalTitle" style="margin-top:0;">Công trình</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label for="projName" class="sr-only">Tên công trình</label>
+        <input id="projName" class="input" placeholder="Tên công trình / Dự án *">
+      </div>
+      <div>
+        <label for="projLocation" class="sr-only">Địa điểm thi công</label>
+        <input id="projLocation" class="input" placeholder="Địa điểm thi công">
+      </div>
+      <div>
+        <label for="projNote" class="sr-only">Ghi chú công trình</label>
+        <textarea id="projNote" placeholder="Ghi chú"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="submitProject()">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tokenModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Bearer Token &amp; Thông tin phiên bản</h3>
+    <p id="tokenModalVersion" style="margin:0 0 10px;font-size:13px;color:var(--muted);"></p>
+    <label for="apiTokenInput" class="sr-only">Bearer Token</label>
+    <input id="apiTokenInput" class="input" placeholder="Dán token từ Control Panel (nếu bật bảo mật)...">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('tokenModal')">Đóng</button>
+      <button type="button" class="btn btn-primary" onclick="saveToken()">Lưu Token</button>
+    </div>
+  </div>
+</div>
+
+<div id="editRecordModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Sửa thông tin thiết bị</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label for="editRecSn" style="font-size:12px;font-weight:700;color:var(--muted);">SERIAL NUMBER (SN)</label>
+        <input id="editRecSn" class="input" readonly>
+      </div>
+      <div>
+        <label for="editRecNote" style="font-size:12px;font-weight:700;color:var(--muted);">GHI CHÚ (NOTE)</label>
+        <textarea id="editRecNote" placeholder="Ghi chú"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editRecordModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="submitEditRecord()">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="lightboxModal" class="modal-backdrop" onclick="closeModal('lightboxModal')">
+  <img id="lightboxImg" class="lightbox-img" alt="Zoom ảnh">
+</div>
+
+<div id="cropModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:640px;">
+    <h3 style="margin-top:0;">Cắt &amp; Xoay ảnh (Kéo chọn vùng cần giữ)</h3>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;justify-content:center;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="rotateCropImage(-90)">Xoay trái 90°</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="rotateCropImage(90)">Xoay phải 90°</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetOriginalCrop()">Ảnh gốc</button>
+    </div>
+    <div style="text-align:center;">
+      <div class="crop-wrap">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('cropModal')">Đóng</button>
+      <button type="button" class="btn btn-primary" onclick="applyCrop()">Áp dụng &amp; Quét lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVG = {
+  home: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  user: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  folder: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+  phone: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  pin: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  edit: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+};
+
+const state = {
+  customer: null,
+  project: null,
+  brand: 'imou',
+  originalBlob: null,
+  previewBlob: null,
+  previewSource: 'upload',
+  clientReqId: null,
+  editingCustId: null,
+  editingProjId: null,
+  cameraStream: null,
+  scanTimer: null,
+  scanningBusy: false,
+  viewMode: localStorage.getItem('scanqr_view_mode') || 'list',
+  fullVersion: '',
+  token: localStorage.getItem('scanqr_token') || ''
+};
+
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.get('token')) {
+  state.token = urlParams.get('token');
+  localStorage.setItem('scanqr_token', state.token);
+}
+
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+async function apiFetch(url, opts = {}) {
+  const headers = new Headers(opts.headers || {});
+  if (state.token) headers.set('Authorization', `Bearer ${state.token}`);
+  let res;
+  try {
+    res = await fetch(url, { ...opts, headers });
+  } catch (err) {
+    throw new Error('Mất kết nối tới máy chủ ScanQR (kiểm tra Wi-Fi/LAN hoặc server).');
+  }
+  if (res.status === 401) {
+    openTokenModal();
+    throw new Error('Cần nhập Bearer Token để truy cập.');
+  }
+  return res;
+}
+
+function renderLoading(el, msg = 'Đang tải dữ liệu...') {
+  el.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="spinner"></div><div>${esc(msg)}</div></div>`;
+}
+
+function renderError(el, msg, retryFnName) {
+  el.innerHTML = `<div class="state-box error" style="grid-column:1/-1;"><div><strong>Lỗi kết nối:</strong> ${esc(msg)}</div><button type="button" class="btn btn-primary btn-sm" onclick="${retryFnName}()">Thử lại</button></div>`;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openTokenModal() {
+  document.getElementById('apiTokenInput').value = state.token;
+  document.getElementById('tokenModalVersion').textContent = state.fullVersion
+    ? `Phiên bản máy chủ: ${state.fullVersion}`
+    : '';
+  openModal('tokenModal');
+}
+function saveToken() {
+  state.token = document.getElementById('apiTokenInput').value.trim();
+  localStorage.setItem('scanqr_token', state.token);
+  closeModal('tokenModal');
+  toast('Đã lưu Token');
+  goHome();
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  let html = `<button type="button" class="crumb-btn crumb-home" onclick="goHome()">${SVG.home}<span>Khách hàng</span></button>`;
+  if (state.customer) {
+    html += `<span class="crumb-sep">›</span><button type="button" class="crumb-btn" title="${esc(state.customer.name)}" onclick="openCustomer('${state.customer.id}')"><span class="crumb-current" style="color:var(--primary);">${esc(state.customer.name)}</span></button>`;
+  }
+  if (state.project) {
+    html += `<span class="crumb-sep">›</span><span class="crumb-current" title="${esc(state.project.name)}">${esc(state.project.name)}</span>`;
+  }
+  bc.innerHTML = html;
+}
+
+function showView(viewId) {
+  ['viewCustomers', 'viewProjects', 'viewScanner'].forEach(v => {
+    document.getElementById(v).classList.toggle('hidden', v !== viewId);
+  });
+  document.getElementById('mobileBottomBar').classList.toggle('hidden', viewId !== 'viewScanner');
+  if (viewId !== 'viewScanner') stopLiveCamera();
+  renderBreadcrumb();
+}
+
+function goHome() {
+  state.customer = null;
+  state.project = null;
+  showView('viewCustomers');
+  loadCustomers();
+}
+
+async function init() {
+  try {
+    const res = await fetch('/api/v1/health');
+    const data = await res.json();
+    state.fullVersion = data.version || '';
+    const shortVer = (data.version || 'Rust').split(' ')[0];
+    document.getElementById('appVersion').textContent = shortVer;
+  } catch {}
+  goHome();
+}
+
+function onCustSearchInput() {
+  const val = document.getElementById('custSearch').value;
+  document.getElementById('custSearchClear').classList.toggle('hidden', !val);
+  loadCustomers();
+}
+function clearCustSearch() {
+  document.getElementById('custSearch').value = '';
+  document.getElementById('custSearchClear').classList.add('hidden');
+  loadCustomers();
+}
+
+async function loadCustomers() {
+  const list = document.getElementById('customerList');
+  const summary = document.getElementById('customerSummary');
+  const q = document.getElementById('custSearch').value.trim();
+  renderLoading(list, 'Đang tải danh sách khách hàng...');
+  try {
+    const res = await apiFetch(`/api/v1/customers?q=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error('Không tải được danh sách khách hàng.');
+    const data = await res.json();
+    const items = data.items || [];
+    window._customersCache = Object.fromEntries(items.map(c => [c.id, c]));
+
+    const totalProj = items.reduce((s, c) => s + (c.project_count || 0), 0);
+    const totalRec = items.reduce((s, c) => s + (c.record_count || 0), 0);
+    summary.innerHTML = `
+      <span class="pill-stat">${items.length} Khách hàng</span>
+      <span class="pill-stat">${totalProj} Công trình</span>
+      <span class="pill-stat ${totalRec > 0 ? 'highlight' : ''}">${totalRec} Thiết bị</span>
+    `;
+
+    if (!items.length) {
+      list.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div>${q ? 'Không tìm thấy khách hàng phù hợp.' : 'Chưa có khách hàng nào. Nhấn "Thêm Khách hàng" để bắt đầu.'}</div></div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(c => `
+      <div class="entity-card" onclick="openCustomer('${c.id}')">
+        <div>
+          <div class="entity-title">${SVG.user}<span class="entity-title-text">${esc(c.name)}</span></div>
+          <div class="entity-meta">
+            ${c.phone ? `<span>${SVG.phone} ${esc(c.phone)}</span>` : ''}
+            <span>${SVG.pin} ${esc(c.address || 'Chưa có địa chỉ')}</span>
+          </div>
+          <div class="entity-meta" style="margin-top:8px;">
+            <span class="pill-stat">${SVG.folder} ${c.project_count} công trình</span>
+            <span class="pill-stat ${c.record_count > 0 ? 'highlight' : ''}">${c.record_count} thiết bị</span>
+          </div>
+        </div>
+        <div class="entity-actions" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-primary btn-sm btn-open" onclick="openCustomer('${c.id}')">Mở</button>
+          <button type="button" class="btn btn-outline btn-sm btn-icon" onclick="openCustomerModalById('${c.id}')" title="Sửa khách hàng" aria-label="Sửa khách hàng">${SVG.edit}</button>
+          <button type="button" class="btn btn-danger-soft btn-sm btn-icon" onclick="deleteCustomer('${c.id}', '${esc(c.name)}')" title="Xóa khách hàng" aria-label="Xóa khách hàng">${SVG.trash}</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    toast(e.message, 'err');
+    renderError(list, e.message, 'loadCustomers');
+  }
+}
+
+function openCustomerModalById(id) {
+  openCustomerModal(window._customersCache?.[id] || null);
+}
+
+function openCustomerModal(c = null) {
+  state.editingCustId = c ? c.id : null;
+  document.getElementById('custModalTitle').textContent = c ? 'Sửa Khách hàng' : 'Thêm Khách hàng';
+  document.getElementById('custName').value = c ? c.name : '';
+  document.getElementById('custPhone').value = c ? c.phone : '';
+  document.getElementById('custAddress').value = c ? c.address : '';
+  document.getElementById('custNote').value = c ? c.note : '';
+  openModal('customerModal');
+}
+
+async function submitCustomer() {
+  const payload = {
+    name: document.getElementById('custName').value.trim(),
+    phone: document.getElementById('custPhone').value.trim(),
+    address: document.getElementById('custAddress').value.trim(),
+    note: document.getElementById('custNote').value.trim()
+  };
+  if (!payload.name) return toast('Vui lòng nhập tên khách hàng', 'err');
+  const url = state.editingCustId ? `/api/v1/customers/${state.editingCustId}` : '/api/v1/customers';
+  const method = state.editingCustId ? 'PATCH' : 'POST';
+  try {
+    const res = await apiFetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      return toast(err.error?.message || 'Lỗi lưu khách hàng', 'err');
+    }
+    closeModal('customerModal');
+    toast('Đã lưu khách hàng');
+    loadCustomers();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function deleteCustomer(id, name) {
+  if (!confirm(`Xóa khách hàng "${name}" và toàn bộ công trình/ảnh bên trong?`)) return;
+  try {
+    const res = await apiFetch(`/api/v1/customers/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Đã xóa khách hàng'); loadCustomers(); }
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function openCustomer(customerId) {
+  try {
+    const res = await apiFetch(`/api/v1/customers/${customerId}`);
+    if (!res.ok) return toast('Không tải được khách hàng', 'err');
+    state.customer = await res.json();
+    state.project = null;
+    document.getElementById('projCustomerTitle').textContent = state.customer.name;
+    document.getElementById('projCustomerSub').textContent = `${state.customer.phone || ''} ${state.customer.address || ''}`.trim();
+    showView('viewProjects');
+    loadProjects();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function loadProjects() {
+  const list = document.getElementById('projectList');
+  renderLoading(list, 'Đang tải danh sách công trình...');
+  try {
+    const res = await apiFetch(`/api/v1/customers/${state.customer.id}/projects`);
+    if (!res.ok) throw new Error('Không tải được danh sách công trình.');
+    const data = await res.json();
+    const items = data.items || [];
+    window._projectsCache = Object.fromEntries(items.map(p => [p.id, p]));
+
+    if (!items.length) {
+      list.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div>Chưa có công trình nào. Nhấn "Thêm Công trình" để tạo mới.</div></div>`;
+      return;
+    }
+    list.innerHTML = items.map(p => `
+      <div class="entity-card" onclick="openProject('${p.id}')">
+        <div>
+          <div class="entity-title">${SVG.folder}<span class="entity-title-text">${esc(p.name)}</span></div>
+          <div class="entity-meta">${SVG.pin} ${esc(p.location || 'Chưa có địa điểm')}</div>
+          <div class="entity-meta" style="margin-top:8px;">
+            <span class="pill-stat ${p.record_count > 0 ? 'highlight' : ''}">${p.record_count} thiết bị</span>
+            <span>${esc(fmtDate(p.created_at))}</span>
+          </div>
+        </div>
+        <div class="entity-actions" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-primary btn-sm btn-open" onclick="openProject('${p.id}')">Quét mã</button>
+          <button type="button" class="btn btn-outline btn-sm btn-icon" onclick="openProjectModalById('${p.id}')" title="Sửa công trình" aria-label="Sửa công trình">${SVG.edit}</button>
+          <button type="button" class="btn btn-danger-soft btn-sm btn-icon" onclick="deleteProject('${p.id}', '${esc(p.name)}')" title="Xóa công trình" aria-label="Xóa công trình">${SVG.trash}</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    toast(e.message, 'err');
+    renderError(list, e.message, 'loadProjects');
+  }
+}
+
+function openProjectModalById(id) {
+  openProjectModal(window._projectsCache?.[id] || null);
+}
+
+function openProjectModal(p = null) {
+  state.editingProjId = p ? p.id : null;
+  document.getElementById('projModalTitle').textContent = p ? 'Sửa Công trình' : 'Thêm Công trình';
+  document.getElementById('projName').value = p ? p.name : '';
+  document.getElementById('projLocation').value = p ? p.location : '';
+  document.getElementById('projNote').value = p ? p.note : '';
+  openModal('projectModal');
+}
+
+async function submitProject() {
+  const payload = {
+    name: document.getElementById('projName').value.trim(),
+    location: document.getElementById('projLocation').value.trim(),
+    note: document.getElementById('projNote').value.trim()
+  };
+  if (!payload.name) return toast('Vui lòng nhập tên công trình', 'err');
+  const url = state.editingProjId
+    ? `/api/v1/projects/${state.editingProjId}`
+    : `/api/v1/customers/${state.customer.id}/projects`;
+  const method = state.editingProjId ? 'PATCH' : 'POST';
+  try {
+    const res = await apiFetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      return toast(err.error?.message || 'Lỗi lưu công trình', 'err');
+    }
+    closeModal('projectModal');
+    toast('Đã lưu công trình');
+    loadProjects();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function deleteProject(id, name) {
+  if (!confirm(`Xóa công trình "${name}" và toàn bộ ảnh đã quét?`)) return;
+  try {
+    const res = await apiFetch(`/api/v1/projects/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Đã xóa công trình'); loadProjects(); }
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function openProject(projectId) {
+  try {
+    const res = await apiFetch(`/api/v1/projects/${projectId}`);
+    if (!res.ok) return toast('Không tải được công trình', 'err');
+    state.project = await res.json();
+    document.getElementById('scanProjectTitle').textContent = state.project.name;
+    document.getElementById('scanProjectSub').textContent = `${state.customer?.name || ''} ${state.project.location ? '· ' + state.project.location : ''}`;
+    resetPreview();
+    showView('viewScanner');
+    loadRecords();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+function selectBrand(brand) {
+  state.brand = brand;
+  document.querySelectorAll('.brand-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.brand === brand);
+  });
+}
+
+async function handleFileInput(input, sourceType) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  await decodeAndPreviewBlob(file, sourceType);
+}
+
+async function decodeAndPreviewBlob(blob, sourceType) {
+  state.originalBlob = blob;
+  state.previewBlob = blob;
+  state.previewSource = sourceType;
+  const fd = new FormData();
+  fd.append('brand', state.brand);
+  fd.append('image', blob, 'scan.jpg');
+
+  try {
+    const res = await apiFetch('/api/v1/scan/preview', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById('previewCard').classList.add('hidden');
+      const msg = data.error?.message || 'Mã QR/Barcode không đúng định dạng hoặc không đọc được.';
+      document.getElementById('scanErrorMsg').textContent = msg;
+      document.getElementById('scanErrorBox').classList.remove('hidden');
+      toast(msg, 'err');
+      return false;
+    }
+    document.getElementById('scanErrorBox').classList.add('hidden');
+    let displayBlob = blob;
+    if (data.rotation && data.rotation !== 0) {
+      displayBlob = await rotateBlobDegrees(blob, data.rotation);
+    }
+    showPreviewResult(data, displayBlob, sourceType);
+    return true;
+  } catch (e) {
+    toast(e.message || 'Lỗi kết nối', 'err');
+    return false;
+  }
+}
+
+function rotateBlobDegrees(blob, deg) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const norm = ((deg % 360) + 360) % 360;
+      if (norm === 0) return resolve(blob);
+      const c = document.createElement('canvas');
+      if (norm === 90 || norm === 270) {
+        c.width = img.height; c.height = img.width;
+      } else {
+        c.width = img.width; c.height = img.height;
+      }
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((norm * Math.PI) / 180);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      c.toBlob((b) => resolve(b || blob), 'image/jpeg', 0.94);
+    };
+    img.onerror = () => resolve(blob);
+    img.src = URL.createObjectURL(blob);
+  });
+}
+
+function showPreviewResult(parsed, blob, sourceType) {
+  if (!state.originalBlob) state.originalBlob = blob;
+  state.previewBlob = blob;
+  state.previewSource = sourceType;
+  state.clientReqId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  document.getElementById('prevSn').value = parsed.sn || '';
+  document.getElementById('prevSc').value = parsed.sc || '';
+  document.getElementById('prevPid').value = parsed.pid || '';
+  document.getElementById('prevImouFields').classList.toggle('hidden', state.brand !== 'imou');
+  document.getElementById('prevNote').value = '';
+  document.getElementById('previewImg').src = URL.createObjectURL(blob);
+  document.getElementById('previewCard').classList.remove('hidden');
+  document.getElementById('previewCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetPreview() {
+  state.originalBlob = null;
+  state.previewBlob = null;
+  state.clientReqId = null;
+  document.getElementById('previewCard').classList.add('hidden');
+  document.getElementById('scanErrorBox').classList.add('hidden');
+}
+
+// --- MANUAL IMAGE CROP & ROTATE ---
+const cropState = { img: null, currentBlob: null, scale: 1, dragging: false, sx: 0, sy: 0, ex: 0, ey: 0 };
+
+function loadBlobIntoCropCanvas(blob) {
+  const img = new Image();
+  img.onload = () => {
+    cropState.img = img;
+    cropState.currentBlob = blob;
+    const canvas = document.getElementById('cropCanvas');
+    const maxW = Math.min(580, window.innerWidth - 64);
+    const scale = Math.min(1, maxW / img.width);
+    cropState.scale = scale;
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    cropState.sx = Math.round(canvas.width * 0.08);
+    cropState.sy = Math.round(canvas.height * 0.08);
+    cropState.ex = Math.round(canvas.width * 0.92);
+    cropState.ey = Math.round(canvas.height * 0.92);
+    drawCropCanvas();
+    openModal('cropModal');
+  };
+  img.src = URL.createObjectURL(blob);
+}
+
+function openCropModal() {
+  const blob = state.previewBlob || state.originalBlob;
+  if (!blob) return;
+  loadBlobIntoCropCanvas(blob);
+}
+
+async function rotateCropImage(deg) {
+  const baseBlob = cropState.currentBlob || state.previewBlob || state.originalBlob;
+  if (!baseBlob) return;
+  const rotated = await rotateBlobDegrees(baseBlob, deg);
+  loadBlobIntoCropCanvas(rotated);
+}
+
+function drawCropCanvas() {
+  const canvas = document.getElementById('cropCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(cropState.img, 0, 0, canvas.width, canvas.height);
+  const x = Math.min(cropState.sx, cropState.ex);
+  const y = Math.min(cropState.sy, cropState.ey);
+  const w = Math.abs(cropState.ex - cropState.sx);
+  const h = Math.abs(cropState.ey - cropState.sy);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(0, 0, canvas.width, y);
+  ctx.fillRect(0, y + h, canvas.width, canvas.height - (y + h));
+  ctx.fillRect(0, y, x, h);
+  ctx.fillRect(x + w, y, canvas.width - (x + w), h);
+  ctx.strokeStyle = '#1877f2';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+}
+
+(function initCropEvents() {
+  const canvas = document.getElementById('cropCanvas');
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(canvas.width, (e.clientX - r.left) * (canvas.width / r.width))),
+      y: Math.max(0, Math.min(canvas.height, (e.clientY - r.top) * (canvas.height / r.height)))
+    };
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const p = getPos(e);
+    cropState.dragging = true;
+    cropState.sx = p.x; cropState.sy = p.y;
+    cropState.ex = p.x; cropState.ey = p.y;
+    drawCropCanvas();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!cropState.dragging) return;
+    const p = getPos(e);
+    cropState.ex = p.x; cropState.ey = p.y;
+    drawCropCanvas();
+  });
+  canvas.addEventListener('pointerup', () => { cropState.dragging = false; });
+})();
+
+function resetOriginalCrop() {
+  if (!state.originalBlob) return;
+  loadBlobIntoCropCanvas(state.originalBlob);
+}
+
+async function applyCrop() {
+  const x = Math.round(Math.min(cropState.sx, cropState.ex) / cropState.scale);
+  const y = Math.round(Math.min(cropState.sy, cropState.ey) / cropState.scale);
+  const w = Math.round(Math.abs(cropState.ex - cropState.sx) / cropState.scale);
+  const h = Math.round(Math.abs(cropState.ey - cropState.sy) / cropState.scale);
+  if (w < 20 || h < 20) return toast('Vùng cắt quá nhỏ', 'err');
+
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  out.getContext('2d').drawImage(cropState.img, x, y, w, h, 0, 0, w, h);
+  out.toBlob(async (blob) => {
+    if (!blob) return;
+    closeModal('cropModal');
+    const fd = new FormData();
+    fd.append('brand', state.brand);
+    fd.append('image', blob, 'crop.jpg');
+    try {
+      const res = await apiFetch('/api/v1/scan/preview', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('scanErrorBox').classList.add('hidden');
+        let finalBlob = blob;
+        if (data.rotation && data.rotation !== 0) {
+          finalBlob = await rotateBlobDegrees(blob, data.rotation);
+        }
+        showPreviewResult(data, finalBlob, state.previewSource || 'upload');
+        toast('Đã cắt & giải mã thành công!');
+      } else {
+        const msg = data.error?.message || 'Vùng cắt không đúng định dạng hoặc không đọc được mã.';
+        document.getElementById('previewCard').classList.add('hidden');
+        document.getElementById('scanErrorMsg').textContent = msg;
+        document.getElementById('scanErrorBox').classList.remove('hidden');
+        toast(msg, 'err');
+      }
+    } catch (e) {
+      toast(e.message || 'Lỗi kết nối', 'err');
+    }
+  }, 'image/jpeg', 0.94);
+}
+
+async function startLiveCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return toast('Trình duyệt không hỗ trợ Camera trực tiếp (cần HTTPS). Hãy dùng nút Chụp hoặc tải Cert.', 'warn');
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    state.cameraStream = stream;
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = stream;
+    document.getElementById('cameraBox').classList.add('active');
+
+    state.scanTimer = setInterval(async () => {
+      if (state.scanningBusy || !state.cameraStream || video.videoWidth === 0) return;
+      state.scanningBusy = true;
+      try {
+        const blob = await captureVideoBlob(video);
+        if (blob) {
+          const ok = await decodeFrameSilent(blob);
+          if (ok) {
+            stopLiveCamera();
+            toast('Đã quét thành công!');
+          }
+        }
+      } finally {
+        state.scanningBusy = false;
+      }
+    }, 900);
+  } catch (e) {
+    toast('Không mở được camera: ' + e.message, 'err');
+  }
+}
+
+function captureVideoBlob(video) {
+  return new Promise(resolve => {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    canvas.toBlob(resolve, 'image/jpeg', 0.9);
+  });
+}
+
+async function decodeFrameSilent(blob) {
+  const fd = new FormData();
+  fd.append('brand', state.brand);
+  fd.append('image', blob, 'frame.jpg');
+  try {
+    const res = await apiFetch('/api/v1/scan/preview', { method: 'POST', body: fd });
+    if (!res.ok) return false;
+    const data = await res.json();
+    let finalBlob = blob;
+    if (data.rotation && data.rotation !== 0) {
+      finalBlob = await rotateBlobDegrees(blob, data.rotation);
+    }
+    showPreviewResult(data, finalBlob, 'camera_scan');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function snapshotFromCamera() {
+  const video = document.getElementById('cameraVideo');
+  if (!video.videoWidth) return;
+  const blob = await captureVideoBlob(video);
+  if (blob) {
+    const ok = await decodeAndPreviewBlob(blob, 'camera_capture');
+    if (ok) stopLiveCamera();
+  }
+}
+
+function stopLiveCamera() {
+  clearInterval(state.scanTimer);
+  state.scanTimer = null;
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach(t => t.stop());
+    state.cameraStream = null;
+  }
+  document.getElementById('cameraBox').classList.remove('active');
+}
+
+async function saveCurrentRecord(force = false) {
+  const sn = document.getElementById('prevSn').value.trim();
+  if (!sn) return toast('Thiếu Serial Number', 'err');
+
+  const fd = new FormData();
+  fd.append('brand', state.brand);
+  fd.append('sn', sn);
+  fd.append('sc', document.getElementById('prevSc').value.trim());
+  fd.append('pid', document.getElementById('prevPid').value.trim());
+  fd.append('note', document.getElementById('prevNote').value.trim());
+  fd.append('source_type', state.previewSource);
+  if (state.clientReqId) fd.append('client_request_id', state.clientReqId);
+  if (force) fd.append('force', 'true');
+  if (state.previewBlob) fd.append('image', state.previewBlob, 'scan.jpg');
+
+  try {
+    const res = await apiFetch(`/api/v1/projects/${state.project.id}/records`, {
+      method: 'POST',
+      body: fd
+    });
+
+    if (res.status === 409) {
+      if (confirm(`Mã Serial Number "${sn}" đã tồn tại trong công trình này.\nBạn có muốn cập nhật (ghi đè) lại dữ liệu và hình ảnh cho mã này không?`)) {
+        return saveCurrentRecord(true);
+      }
+      return;
+    }
+    if (!res.ok) {
+      const err = await res.json();
+      return toast(err.error?.message || 'Lỗi lưu bản ghi', 'err');
+    }
+
+    toast(force ? 'Đã cập nhật (ghi đè) dữ liệu thiết bị!' : 'Đã lưu thiết bị & hình ảnh!');
+    resetPreview();
+    loadRecords();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode;
+  localStorage.setItem('scanqr_view_mode', mode);
+  applyViewModeVisibility();
+}
+
+function applyViewModeVisibility() {
+  const isGrid = state.viewMode === 'grid';
+  document.getElementById('btnViewList').classList.toggle('active', !isGrid);
+  document.getElementById('btnViewGrid').classList.toggle('active', isGrid);
+  document.getElementById('recordMobileList').classList.toggle('hidden', isGrid);
+  document.querySelector('.table-wrap').classList.toggle('hidden', isGrid);
+  document.getElementById('recordGridView').classList.toggle('hidden', !isGrid);
+}
+
+function onRecSearchInput() {
+  const val = document.getElementById('recSearch').value;
+  document.getElementById('recSearchClear').classList.toggle('hidden', !val);
+  loadRecords();
+}
+function clearRecSearch() {
+  document.getElementById('recSearch').value = '';
+  document.getElementById('recSearchClear').classList.add('hidden');
+  loadRecords();
+}
+
+async function loadRecords() {
+  const mobileList = document.getElementById('recordMobileList');
+  const tbody = document.getElementById('recordTableBody');
+  const gridView = document.getElementById('recordGridView');
+  const q = document.getElementById('recSearch').value.trim();
+  const brand = document.getElementById('recBrandFilter').value;
+  applyViewModeVisibility();
+  renderLoading(mobileList, 'Đang tải danh sách thiết bị...');
+
+  try {
+    const res = await apiFetch(`/api/v1/projects/${state.project.id}/records?q=${encodeURIComponent(q)}&brand=${encodeURIComponent(brand)}`);
+    if (!res.ok) throw new Error('Không tải được danh sách thiết bị.');
+    const data = await res.json();
+    const items = data.items || [];
+    document.getElementById('recordCount').textContent = items.length;
+
+    if (!items.length) {
+      mobileList.innerHTML = `<div class="state-box"><div>Chưa có thiết bị nào trong công trình.</div></div>`;
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);">Chưa có dữ liệu.</td></tr>`;
+      gridView.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div>Chưa có thiết bị nào trong công trình.</div></div>`;
+      return;
+    }
+
+    const brandLogo = (b) => `<img src="/static/${b}.png" alt="${b}" class="list-brand-logo">`;
+    window._recordsCache = Object.fromEntries(items.map(r => [r.id, r]));
+
+    mobileList.innerHTML = items.map(r => `
+      <div class="rec-list-row">
+        <div class="rec-list-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>#${r.stt}</strong>
+            <span class="entity-meta" style="font-size:12px;">${esc(fmtDate(r.scanned_at))}</span>
+            ${brandLogo(r.brand)}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm btn-icon" onclick="openEditRecord('${r.id}')" title="Sửa" aria-label="Sửa thiết bị">${SVG.edit}</button>
+            <button type="button" class="btn btn-danger-soft btn-sm btn-icon" onclick="deleteRecord('${r.id}')" title="Xóa" aria-label="Xóa thiết bị">${SVG.trash}</button>
+          </div>
+        </div>
+        <div class="rec-list-main">
+          ${r.image_path
+            ? `<img src="/api/v1/media/${r.id}/thumbnail" class="rec-thumb-sm" onclick="openLightbox('/api/v1/media/${r.id}')" alt="thumb">`
+            : ``}
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;word-break:break-all;">${esc(r.sn)}</div>
+            <div class="entity-meta" style="font-size:12.5px;">SC: <strong>${esc(r.sc || '—')}</strong>${r.pid ? ` · PID: ${esc(r.pid)}` : ''}</div>
+            ${r.note ? `<div class="entity-meta" style="font-size:13px;">${esc(r.note)}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    tbody.innerHTML = items.map(r => `
+      <tr>
+        <td>${r.stt}</td>
+        <td style="white-space:nowrap;">${esc(fmtDate(r.scanned_at))}</td>
+        <td>${brandLogo(r.brand)}</td>
+        <td>
+          <strong>${esc(r.sn)}</strong>
+          ${r.pid ? `<div class="entity-meta" style="font-size:12px;">PID: ${esc(r.pid)}</div>` : ''}
+        </td>
+        <td><strong>${esc(r.sc || '—')}</strong></td>
+        <td>${esc(r.note || '')}</td>
+        <td>${r.image_path
+          ? `<img src="/api/v1/media/${r.id}/thumbnail" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;" onclick="openLightbox('/api/v1/media/${r.id}')" alt="thumb">`
+          : `<span class="entity-meta">—</span>`}
+        </td>
+        <td><button type="button" class="btn btn-outline btn-sm btn-icon" onclick="openEditRecord('${r.id}')" title="Sửa" aria-label="Sửa">${SVG.edit}</button></td>
+        <td><button type="button" class="btn btn-danger-soft btn-sm btn-icon" onclick="deleteRecord('${r.id}')" title="Xóa" aria-label="Xóa">${SVG.trash}</button></td>
+      </tr>
+    `).join('');
+
+    gridView.innerHTML = items.map(r => `
+      <div class="rec-grid-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong>#${r.stt}</strong>
+          ${brandLogo(r.brand)}
+        </div>
+        ${r.image_path
+          ? `<img src="/api/v1/media/${r.id}/thumbnail" class="rec-grid-img" onclick="openLightbox('/api/v1/media/${r.id}')" alt="img">`
+          : `<div class="rec-grid-img" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;background:var(--surface);">Không có ảnh</div>`}
+        <div style="font-weight:700;word-break:break-all;font-size:15px;">${esc(r.sn)}</div>
+        <div class="entity-meta" style="font-size:12.5px;">SC: <strong>${esc(r.sc || '—')}</strong>${r.pid ? ` · PID: ${esc(r.pid)}` : ''}</div>
+        <div class="entity-meta">${esc(r.note || '—')}</div>
+        <div class="entity-meta" style="font-size:12px;">${esc(fmtDate(r.scanned_at))}</div>
+        <div style="display:flex;gap:6px;margin-top:auto;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openEditRecord('${r.id}')">Sửa</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" style="flex:1;" onclick="deleteRecord('${r.id}')">Xóa</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    toast(e.message, 'err');
+    renderError(mobileList, e.message, 'loadRecords');
+  }
+}
+
+let editingRecordId = null;
+function openEditRecord(id) {
+  const r = window._recordsCache?.[id];
+  if (!r) return;
+  editingRecordId = id;
+  document.getElementById('editRecSn').value = r.sn || '';
+  document.getElementById('editRecNote').value = r.note || '';
+  openModal('editRecordModal');
+}
+
+async function submitEditRecord() {
+  if (!editingRecordId) return;
+  const note = document.getElementById('editRecNote').value.trim();
+  try {
+    const res = await apiFetch(`/api/v1/records/${editingRecordId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note })
+    });
+    if (res.ok) {
+      closeModal('editRecordModal');
+      toast('Đã cập nhật thông tin thiết bị');
+      loadRecords();
+    } else {
+      const err = await res.json();
+      toast(err.error?.message || 'Lỗi cập nhật', 'err');
+    }
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function deleteRecord(id) {
+  if (!confirm('Xóa thiết bị này và ảnh đính kèm?')) return;
+  try {
+    const res = await apiFetch(`/api/v1/records/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Đã xóa thiết bị'); loadRecords(); }
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function exportProjectExcel() {
+  const title = prompt('Tiêu đề file Excel:', `${state.customer?.name || ''} - ${state.project.name}`);
+  if (title === null) return;
+  try {
+    const res = await apiFetch(`/api/v1/projects/${state.project.id}/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    if (!res.ok) return toast('Lỗi xuất Excel', 'err');
+    downloadBlob(await res.blob(), `scanqr_${state.project.name}.xlsx`);
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function exportCustomerExcel() {
+  const title = prompt('Tiêu đề file Excel tổng hợp:', `Tổng hợp - ${state.customer.name}`);
+  if (title === null) return;
+  try {
+    const res = await apiFetch(`/api/v1/customers/${state.customer.id}/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    if (!res.ok) return toast('Lỗi xuất Excel', 'err');
+    downloadBlob(await res.blob(), `scanqr_${state.customer.name}.xlsx`);
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+async function clearProjectData() {
+  if (!confirm('Xóa toàn bộ thiết bị trong công trình này? (Hệ thống sẽ tự động sao lưu vào backup trước khi xóa)')) return;
+  try {
+    const res = await apiFetch(`/api/v1/projects/${state.project.id}/clear`, { method: 'POST' });
+    if (res.ok) {
+      toast('Đã sao lưu và làm sạch dữ liệu công trình');
+      loadRecords();
+    }
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  openModal('lightboxModal');
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  return String(s).trim().split(' ')[0];
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+init();
+</script>
+</body>
+</html>

@@ -148,6 +148,15 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# ScanQR local runtime data & backups
+backup/
+hik_data.json
+imou_data.json
+dahua_data.json
+*.db
+*.db-wal
+*.db-shm
 .dmypy.json
 dmypy.json
 
